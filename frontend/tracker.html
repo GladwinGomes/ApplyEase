@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application Tracker — ApplyEase</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <div id="app-navbar"></div>
+
+  <main class="flex-grow-1 container-fluid px-4 py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="mb-1"><i class="bi bi-kanban text-primary me-2"></i>Application Tracker</h1>
+        <p class="text-muted mb-0">Kanban board — connects to <code>GET /api/applications/board/</code>.</p>
+      </div>
+      <button class="btn btn-primary" disabled><i class="bi bi-plus-lg me-1"></i>Add Application</button>
+    </div>
+
+    <div class="kanban-board">
+      <div class="kanban-column">
+        <div class="kanban-column-header"><span>Saved</span><span class="badge bg-secondary">0</span></div>
+        <p class="text-muted small">Bookmarked jobs ready to apply.</p>
+      </div>
+      <div class="kanban-column">
+        <div class="kanban-column-header"><span>Applied</span><span class="badge bg-primary">0</span></div>
+      </div>
+      <div class="kanban-column">
+        <div class="kanban-column-header"><span>Interview</span><span class="badge bg-warning text-dark">0</span></div>
+      </div>
+      <div class="kanban-column">
+        <div class="kanban-column-header"><span>Offer</span><span class="badge bg-success">0</span></div>
+      </div>
+      <div class="kanban-column">
+        <div class="kanban-column-header"><span>Rejected</span><span class="badge bg-danger">0</span></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

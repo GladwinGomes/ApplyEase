@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}{% if saved_only %}Saved Jobs{% else %}Job Board{% endif %} — ApplyEase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h1 class="mb-1">
+        {% if saved_only %}
+          <i class="bi bi-bookmark-heart text-primary me-2"></i>Saved Jobs
+        {% else %}
+          <i class="bi bi-briefcase text-primary me-2"></i>Job Board
+        {% endif %}
+      </h1>
+      <p class="text-muted mb-0">
+        {% if saved_only %}
+          Your bookmarked positions ({{ total_count }} total)
+        {% else %}
+          Browse and filter {{ total_count }} open position{{ total_count|pluralize }}
+        {% endif %}
+      </p>
+    </div>
+
+    <div>
+      {% if saved_only %}
+        <a href="{% url 'jobs:job-list' %}" class="btn btn-outline-primary">
+          <i class="bi bi-grid me-1"></i>Browse All Jobs
+        </a>
+      {% elif user.is_authenticated %}
+        <a href="{% url 'jobs:saved-jobs' %}" class="btn btn-outline-primary">
+          <i class="bi bi-bookmark-fill me-1"></i>Saved Jobs
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if not saved_only %}
+  <form method="get" action="{% url 'jobs:job-list' %}" class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label for="search" class="form-label small fw-semibold">Keyword</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" id="search" name="search" class="form-control"
+                   placeholder="Job title, company, or keyword..."
+                   value="{{ current_filters.search }}">
+          </div>
+        </div>
+
+        <div class="col-md-2">
+          <label for="location" class="form-label small fw-semibold">Location</label>
+          <select id="location" name="location" class="form-select">
+            <option value="">All Locations</option>
+            {% for loc in locations %}
+              <option value="{{ loc }}" {% if current_filters.location == loc %}selected{% endif %}>{{ loc }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label for="job_type" class="form-label small fw-semibold">Job Type</label>
+          <select id="job_type" name="job_type" class="form-select">
+            <option value="">All Types</option>
+            {% for val, label in job_type_choices %}
+              <option value="{{ val }}" {% if current_filters.job_type == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label for="work_mode" class="form-label small fw-semibold">Work Mode</label>
+          <select id="work_mode" name="work_mode" class="form-select">
+            <option value="">All Modes</option>
+            {% for val, label in work_mode_choices %}
+              <option value="{{ val }}" {% if current_filters.work_mode == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label for="skills" class="form-label small fw-semibold">Skill</label>
+          <select id="skills" name="skills" class="form-select">
+            <option value="">Any Skill</option>
+            {% for skill in all_skills %}
+              <option value="{{ skill.skill_name }}" {% if current_filters.skills == skill.skill_name %}selected{% endif %}>
+                {{ skill.skill_name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <a href="{% url 'jobs:job-list' %}" class="btn btn-light border">Clear</a>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-funnel me-1"></i>Apply Filters
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if jobs %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+      {% for job in jobs %}
+      <div class="col">
+        <div class="card h-100 shadow-sm border-0 job-card">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <h5 class="card-title mb-1">
+                  <a href="{% url 'jobs:job-detail' job.pk %}" class="text-decoration-none text-dark fw-semibold">
+                    {{ job.title }}
+                  </a>
+                </h5>
+                <p class="text-primary fw-medium mb-0 small">{{ job.company.company_name }}</p>
+              </div>
+              <span class="badge bg-light text-dark border">{{ job.get_work_mode_display }}</span>
+            </div>
+
+            <div class="text-muted small mb-3">
+              {% if job.location %}
+                <span class="me-3"><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+              {% endif %}
+              <span><i class="bi bi-clock me-1"></i>{{ job.get_job_type_display }}</span>
+            </div>
+
+            <p class="card-text text-muted small flex-grow-1">
+              {{ job.description|truncatewords:22 }}
+            </p>
+
+            {% with job_skills=job.job_skills.all %}
+              {% if job_skills %}
+              <div class="mb-3 d-flex flex-wrap gap-1">
+                {% for js in job_skills|slice:":5" %}
+                  <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary fw-normal">
+                    {{ js.skill.skill_name }}
+                  </span>
+                {% endfor %}
+                {% if job_skills|length > 5 %}
+                  <span class="badge rounded-pill bg-light text-muted border">+{{ job_skills|length|add:"-5" }}</span>
+                {% endif %}
+              </div>
+              {% endif %}
+            {% endwith %}
+
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top mt-auto">
+              <small class="text-muted">{{ job.posted_date|date:"M d, Y" }}</small>
+              <div class="d-flex gap-1">
+                <a href="{% url 'jobs:job-detail' job.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+
+                {% if user.is_authenticated %}
+                  {% if job.id in saved_job_ids %}
+                    <form method="post" action="{% url 'jobs:unsave-job' job.pk %}" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button type="submit" class="btn btn-sm btn-warning text-dark" title="Remove bookmark">
+                        <i class="bi bi-bookmark-fill"></i>
+                      </button>
+                    </form>
+                  {% else %}
+                    <form method="post" action="{% url 'jobs:save-job' job.pk %}" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button type="submit" class="btn btn-sm btn-outline-secondary" title="Save job">
+                        <i class="bi bi-bookmark"></i>
+                      </button>
+                    </form>
+                  {% endif %}
+                {% endif %}
+
+                <a href="{% url 'ai_tools:match-score' %}?job_id={{ job.pk }}"
+                   class="btn btn-sm btn-outline-success" title="Quick Match Score">
+                  <i class="bi bi-stars"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Job pagination" class="mt-4">
+      <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if current_filters.search %}&search={{ current_filters.search|urlencode }}{% endif %}{% if current_filters.location %}&location={{ current_filters.location|urlencode }}{% endif %}{% if current_filters.job_type %}&job_type={{ current_filters.job_type|urlencode }}{% endif %}{% if current_filters.work_mode %}&work_mode={{ current_filters.work_mode|urlencode }}{% endif %}{% if current_filters.skills %}&skills={{ current_filters.skills|urlencode }}{% endif %}">
+              Previous
+            </a>
+          </li>
+        {% endif %}
+
+        <li class="page-item disabled">
+          <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        </li>
+
+        {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if current_filters.search %}&search={{ current_filters.search|urlencode }}{% endif %}{% if current_filters.location %}&location={{ current_filters.location|urlencode }}{% endif %}{% if current_filters.job_type %}&job_type={{ current_filters.job_type|urlencode }}{% endif %}{% if current_filters.work_mode %}&work_mode={{ current_filters.work_mode|urlencode }}{% endif %}{% if current_filters.skills %}&skills={{ current_filters.skills|urlencode }}{% endif %}">
+              Next
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  {% else %}
+    <div class="card border-0 shadow-sm text-center py-5">
+      <div class="card-body">
+        <i class="bi bi-search display-4 text-muted mb-3 d-block"></i>
+        <h5>No jobs found</h5>
+        <p class="text-muted mb-3">
+          {% if saved_only %}
+            You haven't bookmarked any jobs yet.
+          {% else %}
+            Try adjusting your search or filter criteria.
+          {% endif %}
+        </p>
+        <a href="{% url 'jobs:job-list' %}" class="btn btn-primary">Browse All Jobs</a>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
