@@ -1,0 +1,1 @@
+"""ApplyEase Django project package."""

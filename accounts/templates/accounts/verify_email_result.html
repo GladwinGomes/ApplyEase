@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Email Verification | ApplyEase{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0 auth-card text-center">
+            <div class="card-body p-4 p-md-5">
+                {% if is_success %}
+                    <div class="badge bg-success-subtle text-success fs-6 mb-3 px-3 py-2">Email Verified</div>
+                    <h1 class="h4 fw-bold mb-2">Verification Complete</h1>
+                {% else %}
+                    <div class="badge bg-danger-subtle text-danger fs-6 mb-3 px-3 py-2">Verification Failed</div>
+                    <h1 class="h4 fw-bold mb-2">Unable to Verify Email</h1>
+                {% endif %}
+
+                <p class="text-muted mb-4">{{ detail }}</p>
+
+                {% if verified_user %}
+                    <p class="small text-secondary mb-4">
+                        Account: <strong>{{ verified_user.email }}</strong>
+                    </p>
+                {% endif %}
+
+                {% if is_success %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn-primary">
+                        Proceed to Log In
+                    </a>
+                {% else %}
+                    <a href="{% url 'accounts:signup' %}" class="btn btn-outline-primary">
+                        Back to Sign Up
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up | ApplyEase{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0 auth-card">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h3 fw-bold mb-1 text-center">Create Your Account</h1>
+                <p class="text-muted text-center mb-4">Sign up as an Applicant to get started with ApplyEase</p>
+
+                {% if registered_email %}
+                    <div class="alert alert-info mb-4" role="alert">
+                        A verification link has been sent to <strong>{{ registered_email }}</strong>.
+                        Please verify your email before logging in.
+                    </div>
+                {% endif %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" novalidate class="needs-validation" data-auth-form>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.full_name.id_for_label }}" class="form-label">{{ form.full_name.label }}</label>
+                        {{ form.full_name }}
+                        {% if form.full_name.errors %}
+                            <div class="text-danger small mt-1">{{ form.full_name.errors|join:', ' }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">{{ form.email.label }}</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="text-danger small mt-1">{{ form.email.errors|join:', ' }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.password.id_for_label }}" class="form-label">{{ form.password.label }}</label>
+                        <div class="input-group">
+                            {{ form.password }}
+                            <button class="btn btn-outline-secondary" type="button" data-toggle-password="{{ form.password.id_for_label }}">
+                                Show
+                            </button>
+                        </div>
+                        <div class="form-text">Use at least 8 characters with letters and numbers.</div>
+                        {% if form.password.errors %}
+                            <div class="text-danger small mt-1">{{ form.password.errors|join:' ' }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.confirm_password.id_for_label }}" class="form-label">{{ form.confirm_password.label }}</label>
+                        <div class="input-group">
+                            {{ form.confirm_password }}
+                            <button class="btn btn-outline-secondary" type="button" data-toggle-password="{{ form.confirm_password.id_for_label }}">
+                                Show
+                            </button>
+                        </div>
+                        <div id="password-match-feedback" class="small mt-1"></div>
+                        {% if form.confirm_password.errors %}
+                            <div class="text-danger small mt-1">{{ form.confirm_password.errors|join:', ' }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                        Create Account
+                    </button>
+                </form>
+
+                <p class="text-center text-muted small mt-4 mb-0">
+                    Already have an account?
+                    <a href="{% url 'accounts:login' %}" class="text-decoration-none">Log in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

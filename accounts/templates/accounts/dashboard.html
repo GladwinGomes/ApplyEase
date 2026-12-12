@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Dashboard | ApplyEase{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0 auth-card">
+            <div class="card-body p-4 p-md-5">
+                <span class="badge bg-primary-subtle text-primary mb-2 px-3 py-2">
+                    {{ user.get_role_display }}
+                </span>
+                <h1 class="h3 fw-bold mb-1">Welcome, {{ user.full_name }}</h1>
+                <p class="text-muted mb-4">You are signed in to ApplyEase.</p>
+
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Email</span>
+                        <span class="fw-medium">{{ user.email }}</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Role</span>
+                        <span class="fw-medium">{{ user.get_role_display }}</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between">
+                        <span class="text-muted">Email Verified</span>
+                        <span class="fw-medium">{{ user.email_verified|yesno:'Yes,No' }}</span>
+                    </li>
+                </ul>
+
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        Log Out
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
